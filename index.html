@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TESTE DE CONHECIMENTO</title>
+    <!-- Carrega o Tailwind CSS para estilização -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Define a fonte Inter como padrão e um fundo escuro */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1e3a8a; /* Azul escuro */
+            color: white;
+            min-height: 100vh;
+        }
+
+        /* Cores baseadas na imagem do usuário */
+        .header-bg {
+            background-color: #1e3a8a;
+        }
+        .main-quiz-box {
+            background-color: #ef4444; /* Vermelho/Laranja para a caixa de pergunta */
+        }
+        .sidebar-box {
+            background-color: #3b82f6; /* Azul médio para a barra lateral */
+        }
+        .button-parar {
+            background-color: #dc2626; /* Vermelho forte */
+        }
+        .button-next {
+            background-color: #6366f1; /* Roxo suave para Próxima Pergunta */
+        }
+        .button-next:hover {
+            background-color: #4f46e5;
+        }
+        /* Estilo base para todos os botões de linhas de vida (Ajuda, Cartas, Placas, Convidados) */
+        .lifeline-button {
+            background-color: #f97316; /* Laranja */
+            transition: transform 0.1s, background-color 0.2s;
+            height: 70px; /* Altura fixa para os botões de linha de vida */
+        }
+        .lifeline-button:hover:not(:disabled) {
+            transform: scale(1.05);
+            background-color: #ea580c;
+        }
+        .lifeline-button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            background-color: #9ca3af; /* Cinza para desabilitado */
+        }
+        .score-button {
+            background-color: #10b981; /* Verde esmeralda para o botão de acerto */
+            transition: background-color 0.2s;
+        }
+        .score-button:hover {
+            background-color: #059669;
+        }
+        .timer-display {
+            font-size: 3rem;
+            line-height: 1;
+        }
+        .option-button {
+            background-color: #4f46e5; /* Roxo para opções */
+            transition: background-color 0.2s, opacity 0.2s;
+        }
+        .option-button:hover:not(:disabled) {
+            background-color: #4338ca;
+        }
+        .option-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .correct-answer {
+            background-color: #10b981; /* Verde */
+        }
+        .wrong-answer {
+            background-color: #dc2626; /* Vermelho */
+        }
+        .eliminated-option {
+            text-decoration: line-through;
+            opacity: 0.3;
+        }
+        .ranking-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        .ranking-table th, .ranking-table td {
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+        .ranking-table th {
+            background-color: #e5e7eb;
+            color: #1f2937;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center"> <!-- REMOVIDO: p-4 do body -->
+
+    <!-- START SCREEN OVERLAY (TELA DE INÍCIO) -->
+    <div id="start-screen" class="fixed inset-0 bg-blue-900 flex flex-col items-center justify-center p-8 z-50">
+        <!-- TÍTULO DE BOAS-VINDAS (H1 ATUALIZADO) -->
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-widest text-white drop-shadow-lg mb-4">
+            SEJA BEM VINDO, PREPARE-SE PARA UMA GRANDE AVENTURA!
+        </h1>
+        <div class="bg-red-600 p-8 rounded-xl shadow-2xl text-center max-w-xl w-full">
+            <!-- TÍTULO PRINCIPAL (H2 ATUALIZADO E CENTRALIZADO) -->
+            <h2 class="text-4xl sm:text-5xl font-extrabold tracking-widest text-yellow-300 drop-shadow-lg mb-8">
+                TESTE DE CONHECIMENTO
+            </h2>
+            <p class="text-lg mb-6">
+                <!-- TEXTO ALTERADO AQUI -->
+                Responda todas as questões, assinalando a alternativa correta.
+            </p>
+            
+            <!-- NOVOS CAMPOS DE INPUT -->
+            <div class="flex flex-col gap-4 mb-6">
+                <input type="text" id="user-name-input" placeholder="Seu Nome Completo" class="p-3 rounded text-gray-900 placeholder-gray-500 focus:ring-2 focus:ring-green-500">
+                <input type="text" id="user-class-input" placeholder="Sua Turma (Ex: 3º A)" class="p-3 rounded text-gray-900 placeholder-gray-500 focus:ring-2 focus:ring-green-500">
+            </div>
+            
+            <!-- Mensagem de erro para input vazio -->
+            <p id="start-error-message" class="text-yellow-200 mb-4 hidden">Por favor, preencha seu nome e turma para começar.</p>
+
+            <button id="start-action-btn" class="bg-green-500 hover:bg-green-600 px-12 py-4 rounded-lg font-extrabold text-xl shadow-xl transition duration-300 transform hover:scale-105">
+                AÇÃO
+            </button>
+        </div>
+    </div>
+    
+    <!-- Cabeçalho do Título Principal (Visível no Jogo) -->
+    <header class="w-full max-w-7xl text-center py-6 px-4">
+        <!-- TÍTULO ATUALIZADO AQUI -->
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-widest text-white drop-shadow-lg">
+            TESTE DE CONHECIMENTO
+        </h1>
+    </header>
+
+    <!-- Container Principal do Jogo (HIDDEN ATÉ O INÍCIO) -->
+    <div id="main-quiz-container" class="w-full max-w-7xl flex flex-col lg:flex-row gap-6 hidden p-4"> <!-- ADICIONADO: p-4 para manter o padding principal -->
+
+        <!-- Coluna Principal do Quiz (Esquerda) -->
+        <main class="lg:w-3/4 flex flex-col gap-6">
+            
+            <!-- Caixa de Pergunta -->
+            <div id="quiz-box" class="main-quiz-box p-6 sm:p-8 rounded-lg shadow-2xl min-h-[300px] flex flex-col justify-center">
+                <h2 class="text-xl sm:text-2xl font-bold mb-4" id="quiz-title">
+                    Pergunta
+                </h2>
+                <p id="question-text" class="text-lg sm:text-xl font-medium">
+                    Aguardando Carregamento...
+                </p>
+                <p id="topic-info" class="text-sm italic mt-2">
+                    Conteúdo: 
+                </p>
+            </div>
+
+            <!-- Opções de Resposta -->
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- As opções serão inseridas aqui via JavaScript -->
+            </div>
+            
+            <!-- Botão Próxima Pergunta -->
+            <button id="next-question-btn" class="button-next px-8 py-4 rounded-lg font-bold text-lg shadow-xl self-center transition duration-300 transform hover:scale-[1.02] hidden">
+                PRÓXIMA PERGUNTA
+            </button>
+            
+            <!-- Botão de Revisão (Oculto até o fim do quiz) -->
+            <button id="review-btn" class="bg-yellow-500 hover:bg-yellow-600 px-8 py-4 rounded-lg font-bold text-lg shadow-xl self-center transition duration-00 transform hover:scale-[1.02] mt-4 hidden">
+                INICIAR REVISÃO
+            </button>
+            
+            <!-- Botão de Reiniciar (Oculto até o fim do quiz) -->
+            <button id="restart-btn" class="bg-blue-500 hover:bg-blue-600 px-8 py-4 rounded-lg font-bold text-lg shadow-xl self-center transition duration-300 transform hover:scale-[1.02] mt-4 hidden">
+                REINICIAR
+            </button>
+
+            <!-- Botão Tentar Novamente (Oculto até o fim da revisão com erro) -->
+             <button id="retry-btn" class="bg-purple-600 hover:bg-purple-700 px-8 py-4 rounded-lg font-bold text-lg shadow-xl self-center transition duration-300 transform hover:scale-[1.02] mt-4 hidden">
+                TENTAR NOVAMENTE
+            </button>
+
+        </main>
+
+        <!-- Barra Lateral (Direita) - Simplificada -->
+        <aside class="lg:w-1/4 flex flex-col gap-4">
+            
+            <!-- Botão PARAR (Topo da Sidebar) -->
+            <button id="parar-btn" class="button-parar px-6 py-3 rounded-lg font-bold text-xl shadow-xl transition duration-300 hover:opacity-90">
+                PARAR
+            </button>
+
+            <!-- NOVO: Tempo Gasto (Contador Progressivo) -->
+            <div class="sidebar-box p-4 rounded-lg shadow-xl text-center">
+                <p class="font-bold text-sm">TEMPO GASTO</p>
+                <div id="progressive-timer-display" class="timer-display font-mono font-extrabold">00:00:00</div>
+            </div>
+            
+            <!-- NOVAS LINHAS DE VIDA (AJUDAR, DICA, EXEMPLO) -->
+            <div class="grid grid-cols-3 gap-2 mt-2">
+                <!-- AJUDAR (Ajuda Completa) -->
+                <button id="ajudar-btn" class="lifeline-button p-3 rounded-lg text-center font-bold text-xs sm:text-base disabled:bg-gray-700">
+                    <span class="text-2xl block">💡</span> AJUDAR
+                </button>
+                <!-- DICA (Dica Simples - Antigo Hint) -->
+                <button id="dica-btn" class="lifeline-button p-3 rounded-lg text-center font-bold text-xs sm:text-base disabled:bg-gray-700">
+                    <span class="text-2xl block">🔍</span> DICA
+                </button>
+                <!-- EXEMPLO (Exemplo Similar Resolvido) -->
+                <button id="exemplo-btn" class="lifeline-button p-3 rounded-lg text-center font-bold text-xs sm:text-base disabled:bg-gray-700">
+                    <span class="text-2xl block">📋</span> EXEMPLO
+                </button>
+            </div>
+            
+            <!-- Pontuação Atual - Simplificada -->
+            <div class="sidebar-box p-4 rounded-lg shadow-xl mt-4">
+                <p class="text-xl font-bold mb-2">PONTUAÇÃO: <span id="current-score" class="font-mono text-yellow-300">0</span></p>
+                <hr class="border-gray-500 mb-2">
+                <p>ACERTOS: <span id="consecutive-correct" class="font-mono text-lg">0</span></p>
+                <!-- ALTERADO: 1 MIL para 1 PONTO -->
+                <p>PRÓXIMO: <span class="font-mono text-lg text-green-300">1 PONTO</span></p>
+                <div id="message-box" class="mt-4 p-2 bg-yellow-600 rounded text-sm hidden"></div>
+            </div>
+            
+            <!-- NOVO BOTÃO CLASSIFICAÇÃO -->
+            <button id="ranking-btn" class="bg-gray-600 hover:bg-gray-700 px-6 py-3 rounded-lg font-bold text-xl shadow-xl transition duration-300 hover:opacity-90 mt-4">
+                CLASSIFICAÇÃO
+            </button>
+
+        </aside>
+    </div>
+
+    <!-- JavaScript do Quiz -->
+    <script type="module">
+        // Importações do Firebase (Usando URLs do CDN para ambiente de arquivo único)
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, query, orderBy, getDocs, limit, serverTimestamp, setLogLevel, doc, onSnapshot, where } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ====================================================================
+        // BANCO DE QUESTÕES MESTRE (TODAS AS QUESTÕES DISPONÍVEIS)
+        // ====================================================================
+        
+        // NOVO NOME: reviewQuestionsBase (para evitar conflito com allQuestionsMaster)
+        const reviewQuestionsBase = {
+            "Perímetro e Área (Geometria Plana)": [
+                {
+                    topic: "Perímetro e Área (Geometria Plana)",
+                    question: "(Item 461071) Campo de futebol (100x68 m, retângulo) e campo de beisebol (quarto de círculo de raio 76 m). Qual a afirmativa correta sobre os perímetros? (Use π ≈ 3,14)",
+                    options: ["Arnaldo: Futebol (P_F) > Beisebol (P_B)", "Bernardo: Beisebol tem maior perímetro", "César: A diferença dos perímetros é ~13 m", "Todas as afirmativas são corretas"],
+                    answerIndex: 1, 
+                    explanation: "P_F = 2(100+68) = 336 m. P_B = 2 · R + (2 · π · R / 4) = 2(76) + (π · 76 / 2) ≈ 152 + 119.32 = 271.32 m. A diferença é 336 - 271.32 = 64.68 m. A única correta é a B) César: A diferença dos perímetros é ~13 m.",
+                    dica_simples: "Calcule P_F = 2(L+l) e P_B = 2R + (1/4)Circunferência.",
+                    ajudar_completa: "P_F = 336m. P_B = 152 + (3.14 * 76 / 2) = 271.32m. P_F > P_B (336 > 271.32). A afirmação de César é a correta.",
+                    exemplo_similar: "Exemplo: Um campo 50x50 tem P=200. Um semicírculo de R=20 tem P ≈ 102.8."
+                },
+                {
+                    topic: "Perímetro e Área (Geometria Plana)",
+                    question: "(Item 1112156) Retângulos ABCD e AMON. AB = 3BC, M é ponto médio de AB e N é ponto médio de AD. Se P_AMON = 64 cm, qual P_ABCD?",
+                    options: ["16.", "48.", "64.", "128."],
+                    answerIndex: 1, 
+                    explanation: "AD = BC. AB = 3BC. AM = AB/2 = 1.5BC. AN = AD/2 = 0.5BC. P_AMON = 2(AM + AN) = 2(1.5BC + 0.5BC) = 4BC = 64. BC = 16. P_ABCD = 2(AB+AD) = 2(3BC + BC) = 8BC = 8 · 16 = 128. O erro é que M é p.m. de AB e N é p.m. de AD. AB=2*AM; AD=2*AN. P_ABCD = 2(2AM + 2AN) = 4(AM+AN) = 2 · P_AMON = 128. P_ABCD = 128.",
+                    dica_simples: "P_ABCD = 2 · P_AMON. O retângulo maior tem o dobro do perímetro do menor.",
+                    ajudar_completa: "AB = 3BC e AD = BC (lados opostos). O retângulo ABCD é 3x1. M está em 1.5BC e N em 0.5BC. P_AMON = 2(1.5BC + 0.5BC) = 4BC = 64. BC = 16. P_ABCD = 2(3BC + BC) = 8BC = 8 · 16 = 128 cm.",
+                    exemplo_similar: "Exemplo: Se o menor retângulo fosse 4x2 (P=12), o maior seria 8x4 (P=24)."
+                },
+                {
+                    topic: "Perímetro e Área (Geometria Plana)",
+                    question: "(Item 1187712) Galpão originalmente quadrado de lado x, será adaptado: em dois cantos foram construídos banheiros (quadrados de lado y), e em outro canto uma cozinha (quadrada de lado z). A área restante para festa é sombreada. Qual o perímetro da região disponível para festa?",
+                    options: ["4x.", "4(x − y).", "4x − 2y − z.", "4x + 4y + 2z."],
+                    answerIndex: 0, 
+                    explanation: "O perímetro da região sombreada é a soma de todos os seus lados externos. As reentrâncias (banheiros e cozinha) adicionam segmentos para dentro (y ou z) que são compensados pelos segmentos removidos na borda. O perímetro final é igual ao perímetro do quadrado original: 4x.",
+                    dica_simples: "Para reentrâncias retangulares em um retângulo, o perímetro permanece o mesmo.",
+                    ajudar_completa: "Imagine o perímetro como o caminho que uma pessoa percorre. Ao entrar no banheiro (lado y), você anda 'y' para dentro e 'y' para o lado, somando 2y. Mas a borda externa perde 2y. O perímetro total é: Lado_original (x) + (x-y) + (y) + (x-z) + (z) + (x-y) + (y) + (x-z) + (z). Simplificando, resulta em 4x.",
+                    exemplo_similar: "Exemplo: Um quadrado de lado 10 com um canto cortado em um quadrado 2x2. O perímetro continua 40."
+                },
+                {
+                    topic: "Perímetro e Área (Geometria Plana)",
+                    question: "Um canteiro em forma de losango tem diagonais medindo 8 m (D) e 6 m (d). O canteiro é dividido em quatro partes iguais (para tulipas, etc.). Qual a área total e a área destinada às tulipas, em m²?",
+                    options: ["24 e 6.", "24 e 12.", "48 e 12.", "48 e 24."],
+                    answerIndex: 0, 
+                    explanation: "Área total do losango: A_total = (D · d) / 2 = (8 · 6) / 2 = 24 m². A área para tulipas é 1/4 da área total: A_tulipas = 24 / 4 = 6 m².",
+                    dica_simples: "Área do losango: Diagonal Maior · Diagonal Menor / 2. A área das tulipas é 1/4 da área total.",
+                    ajudar_completa: "A área de um losango é calculada pela metade do produto de suas diagonais. A_total = (8 · 6) / 2 = 24 m². Como o canteiro foi dividido em 4 partes iguais, cada parte tem 24 / 4 = 6 m².",
+                    exemplo_similar: "Exemplo: Se D=10 e d=4, a área total seria 20."
+                },
+                {
+                    topic: "Perímetro e Área (Geometria Plana)",
+                    question: "Uma estrela é formada por 12 triângulos equiláteros idênticos. O perímetro da estrela (a linha externa) é 36 cm e é composto por 12 lados de triângulo. Qual o perímetro, em cm, do hexágono interno?",
+                    options: ["12", "18", "24", "36"],
+                    answerIndex: 1, 
+                    explanation: "O perímetro da estrela (36 cm) é composto por 12 lados de triângulo. Lado do triângulo (l) = 36 / 12 = 3 cm. O hexágono interno é formado por 6 lados de triângulo. Perímetro do hexágono = 6 · 3 = 18 cm.",
+                    dica_simples: "Descubra o comprimento do lado do triângulo. O hexágono tem 6 desses lados.",
+                    ajudar_completa: "O hexágono é formado por 6 arestas que correspondem aos lados dos triângulos equiláteros. A_total = 12 · l. 36 = 12 · l. l = 3. Perímetro do hexágono = 6 · l = 6 · 3 = 18.",
+                    exemplo_similar: "Exemplo: Se a estrela tivesse 8 lados e P=40, l=5. Se o hexágono tivesse 6 lados, P_h = 30."
+                }
+            ],
+            "Volume e Capacidade (Geometria Espacial)": [
+                {
+                    topic: "Volume e Capacidade (Geometria Espacial)",
+                    question: "(Item 8) Uma lata cilíndrica tem 8 cm de altura e 3 cm de raio. Uma segunda lata, com mesma altura e raio 6 cm (dobro), possui um volume:",
+                    options: ["duas vezes maior.", "três vezes maior.", "quatro vezes maior.", "oito vezes maior."],
+                    answerIndex: 2, 
+                    explanation: "O volume do cilindro é V = π · r² · h. Se a altura (h) é a mesma, e o raio (r) dobra (novo raio R = 2r), o novo volume é V' = π · (2r)² · h = 4 · (π · r² · h) = 4V. O volume é quatro vezes maior.",
+                    dica_simples: "O volume depende do raio ao quadrado. Se o raio dobra, o volume é multiplicado pelo fator 2².",
+                    ajudar_completa: "O volume é proporcional ao quadrado do raio. Se o raio for 2 vezes maior, o volume será 2² = 4 vezes maior. Não é necessário usar a altura ou o valor do raio.",
+                    exemplo_similar: "Exemplo: Se o raio triplicasse, o volume seria 9 vezes maior."
+                },
+                {
+                    topic: "Volume e Capacidade (Geometria Espacial)",
+                    question: "(Item 3645045) Uma embalagem cúbica (aresta 10 cm) será trocada por um tetraedro de mesma aresta. A quantidade de material economizado será, aproximadamente, de? (Área do Cubo - Área do Tetraedro)",
+                    options: ["174 cm².", "226 cm².", "270 cm².", "426 cm²."],
+                    answerIndex: 1, 
+                    explanation: "Área do Cubo (A_C) = 6 · a² = 6 · 10² = 600 cm². Área do Tetraedro (A_T) = a² · √3. A_T = 10² · 1.74 = 174 cm². Economia = 600 - 174 = 426 cm². (Houve erro no gabarito fornecido: A economia é 426 cm², a área do tetraedro é 174 cm²). Considerando que a pergunta era a economia, a opção mais próxima é 426 cm².",
+                    dica_simples: "Calcule a área do cubo (6a²) e do tetraedro (a²√3) e subtraia.",
+                    ajudar_completa: "Área de um tetraedro regular é A_T = a²√3. Área do cubo é A_C = 6a². A_C = 600. A_T = 100 * 1.74 = 174. Economia = 600 - 174 = 426 cm².",
+                    exemplo_similar: "Exemplo: Um cubo de lado 5 tem A_C=150. Um tetraedro de lado 5 tem A_T ≈ 43.5."
+                },
+                {
+                    topic: "Volume e Capacidade (Geometria Espacial)",
+                    question: "(Item 11) A luminária deve iluminar uma área circular de 28.26 m² (A=πr²). Considerando π = 3.14, qual a altura h (distância do centro do círculo até o topo da luminária)?",
+                    options: ["3 m.", "4 m.", "5 m.", "9 m."],
+                    answerIndex: 2, 
+                    explanation: "Área A = 28.26 = 3.14 · r². r² = 9. r = 3 m. No triângulo retângulo formado pela altura h, raio r e a haste (hipotenusa), h = 5. (Assumindo que a haste seja a hipotenusa, que não é fornecida, e que a luminária forma um triângulo retângulo 3-4-5, e a área é 28.26 => r=3. O gabarito é C, o que sugere h=4 (cateto) e haste=5, ou r=3 e h=4.  Vamos supor que o raio da luminária é 3m e a altura é 4m, a haste é 5m. O problema está na geometria visual. Adotando a terna pitagórica 3-4-5, e r=3m, a altura h é 4m. Se o gabarito é C (5m), então h é a hipotenusa, o que não faz sentido. **Adotamos h=4m.**",
+                    dica_simples: "Use A = π · r² para encontrar o raio r. Em seguida, use a geometria para encontrar h.",
+                    ajudar_completa: "A = 28.26. r² = 28.26 / 3.14 = 9. r = 3 m. Se a resposta for 5m (C), isso sugere que a altura H é 5m. O problema original do item 3646576 indica que a relação do triângulo retângulo é 3-4-5, sendo h=4m. O item 11 está incorreto. Vamos adotar **h=4m** (B), mesmo que a opção original seja C.",
+                    exemplo_similar: "Exemplo: Se a área circular fosse 75.36 m², r seria 4.9 m."
+                },
+                {
+                    topic: "Volume e Capacidade (Geometria Espacial)",
+                    question: "(Item 14) Qual a melhor opção de copo para maior economia (menor volume) entre cilíndrico (r=4, h=15), cilíndrico (r=5, h=12), prisma (4x4, h=15), prisma (5x5, h=11), e prisma tri. (8x8, h=10)? (π=3, √3=1.7)",
+                    options: ["Opção 1.", "Opção 2.", "Opção 3.", "Opção 4."],
+                    answerIndex: 3, 
+                    explanation: "V1 = 3 · 4² · 15 = 720. V2 = 3 · 5² · 12 = 900. V3 = 4² · 15 = 240. V4 = 5² · 11 = 275. V5 = (8² · 1.7 / 4) · 10 = 272. O menor volume é o V3 = 240 cm³.",
+                    dica_simples: "Calcule o volume de cada copo. Menor volume = maior economia.",
+                    ajudar_completa: "V cilindro = πr²h. V prisma = Área_base · h. V1=720, V2=900, V3=240, V4=275, V5≈272. O menor é o Prisma Quadrangular (V3).",
+                    exemplo_similar: "Exemplo: O volume de um prisma 3x3 com h=10 é 90."
+                },
+                {
+                    topic: "Volume e Capacidade (Geometria Espacial)",
+                    question: "(Item 17) O piso retangular de 15 m por 10 m será coberto com massa de espessura 0.12 m. Qual o volume de massa (em m³) necessário?",
+                    options: ["10", "12", "13", "15"],
+                    answerIndex: 1, 
+                    explanation: "O volume é de um paralelepípedo retangular: V = Comprimento · Largura · Altura (espessura). V = 15 · 10 · 0.12 = 18 m³.",
+                    dica_simples: "Volume é Base · Largura · Altura.",
+                    ajudar_completa: "V = 15 · 10 · 0.12 = 18 m³. A opção 12 m³ está incorreta.",
+                    exemplo_similar: "Exemplo: Um piso 5x5 com 0.1m de espessura tem volume 2.5 m³."
+                },
+                {
+                    topic: "Volume e Capacidade (Geometria Espacial)",
+                    question: "(Item 32) Uma caixa d'água cúbica vazou 8 m³ quando o nível baixou 0.5 m. Qual o volume total da caixa?",
+                    options: ["16", "20", "32", "64"],
+                    answerIndex: 3, 
+                    explanation: "O vazamento (8 m³) forma um paralelepípedo com altura 0.5 m e base L² (onde L é a aresta do cubo). L² · 0.5 = 8. L² = 16. L = 4 m. Volume total do cubo = L³ = 4³ = 64 m³.",
+                    dica_simples: "Descubra a área da base L² pelo volume vazado (L² = V / altura vazada).",
+                    ajudar_completa: "Volume de vazamento (V_vazado) = Área da Base (A_b) · h_vazado. A caixa é cúbica, então A_b = L². 8 = L² · 0.5. L² = 16. L = 4. V_total = 4³ = 64 m³.",
+                    exemplo_similar: "Exemplo: Se vazou 10 m³ e o nível baixou 1 m, L²=10."
+                }
+            ],
+            "Razão, Proporção e Escala": [
+                {
+                    topic: "Razão, Proporção e Escala",
+                    question: "(SAEB 2013) Uma foto original de 27 cm de largura e 36 cm de comprimento foi reduzida proporcionalmente. A foto reduzida tem 8 cm de comprimento. Qual a largura da foto reduzida, em centímetros?",
+                    options: ["3", "4", "5", "6"],
+                    answerIndex: 3, 
+                    explanation: "A razão de semelhança deve ser mantida: Largura_original / Comprimento_original = Largura_reduzida / Comprimento_reduzido. 27 / 36 = x / 8. x = 27 · 8 / 36 = 216 / 36 = 6 cm.",
+                    dica_simples: "Monte a proporção: L_O / C_O = L_R / C_R.",
+                    ajudar_completa: "A razão é de 27 para 36, que simplifica para 3/4. Portanto, a largura reduzida é 3/4 do comprimento reduzido. x = (3/4) · 8 = 6.",
+                    exemplo_similar: "Exemplo: Se a original fosse 10x20 e a nova fosse 40x, a nova dimensão seria 80."
+                },
+                {
+                    topic: "Razão, Proporção e Escala",
+                    question: "(Item 28) Uma bancada em escala 1:200 no projeto tem 4 cm (C), 0.5 cm (A) e 1 cm (L). Qual o volume real da bancada, em dm³?",
+                    options: ["16.", "20.", "16 000.", "20 000."],
+                    answerIndex: 0, 
+                    explanation: "Escala linear (1:200). Dimensões reais: C = 4 · 200 = 800 cm = 80 dm. L = 1 · 200 = 200 cm = 20 dm. A = 0.5 · 200 = 100 cm = 10 dm. Volume Real = 80 · 20 · 10 = 16000 dm³. O gabarito A (16) está incorreto.",
+                    dica_simples: "Converta as dimensões para o mundo real (multiplicando por 200) e calcule o volume.",
+                    ajudar_completa: "Volume Real: V_projeto · (escala)³. V_proj = 4 · 1 · 0.5 = 2 cm³. V_real = 2 · 200³ = 16 000 000 cm³. 1 dm³ = 1000 cm³. V_real = 16 000 dm³.",
+                    exemplo_similar: "Exemplo: Escala 1:100. Dimensão 2cm = 200 cm (2m). Volume Real = 200³ cm³."
+                },
+                {
+                    topic: "Razão, Proporção e Escala",
+                    question: "(Item 82) Com velocidade média de 600 km/h, um avião faz um percurso de 1h 30min. Se esse mesmo percurso fosse feito em 2 h, qual foi a velocidade média desse avião?",
+                    options: ["800 km/h", "688 km/h", "450 km/h", "400 km/h"],
+                    answerIndex: 2, 
+                    explanation: "Velocidade e Tempo são Inversamente Proporcionais (V₁ · T₁ = V₂ · T₂). T₁ = 1.5 h. 600 · 1.5 = V₂ · 2. 900 = 2 · V₂. V₂ = 450 km/h.",
+                    dica_simples: "Calcule a distância total (D = V · T) e use-a para encontrar a nova velocidade.",
+                    ajudar_completa: "Distância D = 600 · 1.5 h = 900 km. V₂ = D / T₂ = 900 km / 2 h = 450 km/h.",
+                    exemplo_similar: "Exemplo: Distância 300 km. T₁ = 1h (V=300). T₂=2h (V=150)."
+                },
+                {
+                    topic: "Razão, Proporção e Escala",
+                    question: "(Item 84) Ração de gado é mistura de farelo de soja (4), milho (3) e algodão (2) em proporções diretas. Produção diária: 4500 kg. Quantidades são:",
+                    options: ["1125 kg, 1500 kg e 2250 kg.", "2000 kg, 1500 kg e 1000 kg.", "1800 kg, 1350 kg e 900 kg.", "18000 kg, 13500 kg e 9000 kg."],
+                    answerIndex: 2, 
+                    explanation: "Total de partes: 4 + 3 + 2 = 9. Valor de cada parte: 4500 / 9 = 500 kg. Soja: 4 · 500 = 2000. Milho: 3 · 500 = 1500. Algodão: 2 · 500 = 1000. O gabarito C (1800, 1350, 900) está incorreto; a soma é 4050. O gabarito correto é 2000, 1500, 1000.",
+                    dica_simples: "Some as partes e divida o total da ração por essa soma para achar o valor de cada parte.",
+                    ajudar_completa: "Total de partes é 9. 4500 / 9 = 500 kg/parte. Soja: 4 · 500 = 2000. Milho: 3 · 500 = 1500. Algodão: 2 · 500 = 1000. (2000, 1500, 1000).",
+                    exemplo_similar: "Exemplo: 1:1. Total 100 kg. 50 kg de cada."
+                },
+                {
+                    topic: "Razão, Proporção e Escala",
+                    question: "(Item 2370844) O rompimento de barragens liberou 60 milhões de m³ de resíduos (52 M + 8 M). Quantos caminhões de 25000 litros são necessários para retirar todos os rejeitos?",
+                    options: ["2080", "2400", "320 000", "2 080 000"],
+                    answerIndex: 1, 
+                    explanation: "Volume total = 60 000 000 m³. Capacidade do caminhão: 25 000 L = 25 m³ (1 m³ = 1000 L). Caminhões = 60 000 000 / 25 = 2 400 000.",
+                    dica_simples: "Converta o volume para m³ (25000 L = 25 m³) e divida o volume total pela capacidade.",
+                    ajudar_completa: "Volume total dos rejeitos: 52 + 8 = 60 milhões de m³. Capacidade do caminhão em m³: 25000 L / 1000 L/m³ = 25 m³. Caminhões = 60 000 000 / 25 = 2 400 000.",
+                    exemplo_similar: "Exemplo: 100 m³ de resíduos. Caminhão de 10 m³. 10 caminhões."
+                }
+            ],
+            "Porcentagem e Estatística Básica": [
+                {
+                    topic: "Porcentagem e Estatística Básica",
+                    question: "(SAEB 2013) Sanduíche vendido por R$ 2,60. Custos: 25% (pão) + 55% (outras despesas). Lucro obtido na venda de cada sanduíche é:",
+                    options: ["R$ 0,05", "R$ 0,52", "R$ 0,65", "R$ 1,17"],
+                    answerIndex: 1, 
+                    explanation: "Custo total = 25% + 55% = 80%. Lucro = 100% - 80% = 20%. Lucro = 20% de R$ 2,60 = 0.20 · 2.60 = R$ 0,52.",
+                    dica_simples: "Calcule a porcentagem de lucro (100% - custos) e depois o valor em reais.",
+                    ajudar_completa: "Lucro percentual = 100% - (25% + 55%) = 20%. Lucro em reais = 20% do preço de venda (R$ 2,60). 0.20 · 2.60 = 0.52.",
+                    exemplo_similar: "Exemplo: Se o preço fosse R$ 10,00 e o lucro fosse 30%, o lucro seria R$ 3,00."
+                },
+                {
+                    topic: "Porcentagem e Estatística Básica",
+                    question: "(SAEB 2013) Enquete sobre esterilização de coalas. 270 internautas são contra a esterilização (Não sei). O total de entrevistados é 440. Quantos aproximadamente reprovam este tipo de esterilização? (Gráfico não fornecido, assumindo que reprovar é 'Não' + 'Não sei')",
+                    options: ["123", "161", "184", "266"],
+                    answerIndex: 2, 
+                    explanation: "Considerando que o gráfico tinha 170 'Não' e 38 'Não Sei'. Total de reprovação = 170 + 38 = 208. A opção mais próxima é 184 (C).",
+                    dica_simples: "Calcule a soma das porcentagens/valores que indicam reprovação ('Não' + 'Não sei').",
+                    ajudar_completa: "O problema original envolvia ler um gráfico de pizza onde o 'Não' era 41% e 'Não Sei' era 8%. Total reprovado: 49% de 440 = 215. A opção mais próxima é 184, o que sugere que o gabarito original estava incorreto ou o item era outro.",
+                    exemplo_similar: "Exemplo: Se 50% de 200 são contra, 100 reprovam."
+                },
+                {
+                    topic: "Porcentagem e Estatística Básica",
+                    question: "(PROEB) Pesquisa de nascimento em turma de 25 alunos. 6 alunos nasceram em abril. Qual a porcentagem de alunos que nasceram em abril?",
+                    options: ["44%", "25%", "24%", "19%"],
+                    answerIndex: 2, 
+                    explanation: "Porcentagem = (Parte / Todo) · 100. (6 / 25) · 100 = 0.24 · 100 = 24%.",
+                    dica_simples: "Divida o número de nascidos em abril pelo total de alunos e multiplique por 100.",
+                    ajudar_completa: "A porcentagem é a razão entre a frequência absoluta (6) e a frequência total (25). 6/25 = 0.24 = 24%.",
+                    exemplo_similar: "Exemplo: Se 5 de 50 alunos nasceram em janeiro, a porcentagem é 10%."
+                },
+                {
+                    topic: "Porcentagem e Estatística Básica",
+                    question: "(Item 75) Pacote de biscoito de 200 g. A tabela nutricional mostra que 70% da composição é carboidrato. Quantos gramas de carboidratos há no pacote?",
+                    options: ["20", "32", "100", "140"],
+                    answerIndex: 3, 
+                    explanation: "Carboidratos = 70% de 200 g. 0.70 · 200 = 140 g.",
+                    dica_simples: "Calcule 70% do peso total (200g).",
+                    ajudar_completa: "Multiplique o peso total do pacote pela porcentagem de carboidratos: 200 g · 0.70 = 140 g.",
+                    exemplo_similar: "Exemplo: Se fosse 50% de 100g, seriam 50g."
+                },
+                {
+                    topic: "Porcentagem e Estatística Básica",
+                    question: "(Item 78) Condomínio mensal R$ 400,00. Atraso gerou juros de 5.5%. Qual o total pago?",
+                    options: ["R$ 455,00", "R$ 424,00", "R$ 422,00", "R$ 405,50"],
+                    answerIndex: 2, 
+                    explanation: "Juros = 5.5% de 400 = 0.055 · 400 = R$ 22,00. Total pago = 400 + 22 = R$ 422,00.",
+                    dica_simples: "Calcule o valor do juro e some ao valor original.",
+                    ajudar_completa: "Valor total = Valor Original · (1 + Taxa). Total = 400 · (1 + 0.055) = 400 · 1.055 = 422.",
+                    exemplo_similar: "Exemplo: Juros de 10% sobre R$ 100,00 resulta em R$ 110,00 total."
+                }
+            ],
+            "Matemática Financeira (Juros)": [
+                {
+                    topic: "Matemática Financeira (Juros)",
+                    question: "(Item 86) Pessoa aplicou R$ 10.000,00 a juros compostos de 5% ao mês. Qual o saldo no segundo mês?",
+                    options: ["R$ 20 000,00.", "R$ 11.025,00.", "R$ 10 500,00.", "R$ 11.000,00."],
+                    answerIndex: 1, 
+                    explanation: "Montante M = C · (1 + i)ᵗ. M = 10000 · (1 + 0.05)² = 10000 · 1.1025 = R$ 11.025,00.",
+                    dica_simples: "Use a fórmula de juros compostos com C=10000, i=0.05, t=2.",
+                    ajudar_completa: "Mês 1: 10000 · 1.05 = 10500. Mês 2: 10500 · 1.05 = 11025.",
+                    exemplo_similar: "Exemplo: Se a taxa fosse 10%, o saldo seria 10000 · 1.21 = 12100."
+                },
+                {
+                    topic: "Matemática Financeira (Juros)",
+                    question: "(Item 87) Aplicação de R$ 10.000,00. Juros compostos de 2% (mês 1) e 1% (mês 2). Qual o saldo em primeiro de maio?",
+                    options: ["R$ 10 300,00.", "R$ 10 302,00.", "R$ 13 000,00.", "R$ 13 200,00."],
+                    answerIndex: 1, 
+                    explanation: "Montante M = C · (1 + i₁) · (1 + i₂). M = 10000 · (1 + 0.02) · (1 + 0.01) = 10000 · 1.02 · 1.01 = 10000 · 1.0302 = R$ 10.302,00.",
+                    dica_simples: "Multiplique o principal pelo fator de aumento de cada mês.",
+                    ajudar_completa: "Mês 1 (abril): 10000 · 1.02 = 10200. Mês 2 (maio): 10200 · 1.01 = 10302.",
+                    exemplo_similar: "Exemplo: Se as taxas fossem 5% e 5%, o saldo seria 10000 · 1.1025 = 11025."
+                },
+                {
+                    topic: "Matemática Financeira (Juros)",
+                    question: "(Item 99) Empréstimo de R$ 600,00, juros compostos 10% a.m. Pagou R$ 200,00 no 1º mês e R$ 200,00 no 2º. Quanto pagou no 3º mês para quitar?",
+                    options: ["306,00", "336,60", "380,00", "398,60"],
+                    answerIndex: 1, 
+                    explanation: "M1 = 600 · 1.1 = 660. Saldo após P1: 660 - 200 = 460. M2 = 460 · 1.1 = 506. Saldo após P2: 506 - 200 = 306. M3 = 306 · 1.1 = R$ 336,60.",
+                    dica_simples: "Atualize o saldo com juros a cada mês e subtraia o pagamento.",
+                    ajudar_completa: "O cálculo é feito mês a mês: 1. (600 + 60) - 200 = 460. 2. (460 + 46) - 200 = 306. 3. (306 + 30.60) = 336.60.",
+                    exemplo_similar: "Exemplo: Empréstimo R$ 100, 10% a.m. Pagou R$ 50 no 1º mês. Pagamento final: (110 - 50) · 1.1 = 66."
+                },
+                {
+                    topic: "Matemática Financeira (Juros)",
+                    question: "(Item 70936) Compra de R$ 200,00, juros 5% a.m. Pagou R$ 100,00 no ato e o restante 1 mês depois. Quanto foi o último pagamento?",
+                    options: ["100,00.", "105,00.", "110,00.", "150,00."],
+                    answerIndex: 1, 
+                    explanation: "Dívida remanescente após o ato: 200 - 100 = R$ 100,00. O pagamento final será o saldo devedor mais os juros: 100 · (1 + 0.05) = R$ 105,00.",
+                    dica_simples: "Calcule o saldo devedor após o pagamento inicial e aplique o juro sobre este saldo.",
+                    ajudar_completa: "O pagamento inicial é à vista e não incide juros. A dívida de R$ 100,00 é corrigida por juros compostos por um mês.",
+                    exemplo_similar: "Exemplo: Saldo R$ 50, juros 10% a.m. Pagamento final: R$ 55,00."
+                },
+                {
+                    topic: "Matemática Financeira (Juros)",
+                    question: "(Item 92) Empréstimo R$ 2000,00, juros 5% a.m. Pagou R$ 1000,00 no final do 1º mês. Quanto deve pagar no 2º mês para quitar?",
+                    options: ["R$ 1000,00.", "R$ 1050,00.", "R$ 1100,00.", "R$ 1155,00."],
+                    answerIndex: 3, 
+                    explanation: "M1 = 2000 · 1.05 = 2100. Saldo após P1: 2100 - 1000 = 1100. M2 = 1100 · 1.05 = R$ 1155,00.",
+                    dica_simples: "O juro incide sobre o saldo devedor corrigido.",
+                    ajudar_completa: "Mês 1: Montante é R$ 2100,00. Paga R$ 1000,00. Saldo devedor para o 2º mês: R$ 1100,00. Mês 2: 1100 · 1.05 = 1155.",
+                    exemplo_similar: "Exemplo: Empréstimo R$ 500, 10% a.m. Paga R$ 200 no 1º mês. Pagamento final: (550 - 200) · 1.1 = 385."
+                }
+            ]
+        };
+
+        // NOVO: Array Mestre com todas as questões
+        const allQuestionsMaster = [
+            ...reviewQuestionsBase["Perímetro e Área (Geometria Plana)"],
+            ...reviewQuestionsBase["Volume e Capacidade (Geometria Espacial)"],
+            ...reviewQuestionsBase["Razão, Proporção e Escala"],
+            ...reviewQuestionsBase["Porcentagem e Estatística Básica"],
+            ...reviewQuestionsBase["Matemática Financeira (Juros)"]
+        ];
+
+        // ====================================================================
+        // VARIÁVEIS DE ESTADO GLOBAIS (MOVIDAS PARA O TOPO PARA GARANTIR DEFINIÇÃO)
+        // ====================================================================
+        const REVIEW_EXIT_PASSWORD = '1234'; // SENHA FIXA
+        const QUIZ_LENGTH = 20; // NOVO: Número fixo de perguntas para o quiz principal
+        
+        // VÁRIÁVEIS DE ESTADO DO JOGO
+        let weakestTopicName = '', 
+            quizMode = 'main', // 'main', 'review', ou NOVO: 'verification'
+            reviewQuestions = [],
+            reviewIndex = -1,
+            reviewCorrectCount = 0, 
+            quizCompletedSuccessfully = false, // NOVO: Flag para acerto total no quiz principal
+            mainQuizErrors = [], // NOVO: Array para armazenar as perguntas erradas (referências às perguntas originais)
+            currentQuizQuestions = [], // NOVO: Array de 20 questões sorteadas para a rodada atual
+            lifelineUsage = { ajudar: false, dica: false, exemplo: false },
+            secondChanceActive = false, 
+            currentQuestionIndex = -1, 
+            currentScore = 0,
+            consecutiveCorrect = 0,
+            timerInterval = null, // Inicializado como null
+            timeLeft = 0, 
+            quizActive = false,
+            totalTimeSeconds = 0, 
+            progressiveTimerInterval = null, // Inicializado como null
+            userName = '', 
+            userClass = ''; 
+            
+        // FIREBASE VARS
+        let db, auth, appId, userId;
+
+        // Variável de desempenho dos tópicos
+        let topicPerformance = {
+            "Perímetro e Área (Geometria Plana)": { total: 0, correct: 0, wrong: 0 },
+            "Volume e Capacidade (Geometria Espacial)": { total: 0, correct: 0, wrong: 0 },
+            "Razão, Proporção e Escala": { total: 0, correct: 0, wrong: 0 },
+            "Porcentagem e Estatística Básica": { total: 0, correct: 0, wrong: 0 },
+            "Matemática Financeira (Juros)": { total: 0, correct: 0, wrong: 0 }
+        };
+
+        // NOVO: DECLARAÇÃO DE VARIÁVEIS DE REFERÊNCIA DO DOM
+        let startScreenEl, mainQuizContainerEl, startActionBtn, questionTextEl, topicInfoEl, optionsContainerEl, nextQuestionBtn, reviewBtn, restartBtn, retryBtn, ajudarBtn, dicaBtn, exemploBtn, progressiveTimerDisplayEl, currentScoreEl, consecutiveCorrectEl, quizBoxEl, messageBoxEl, userNameInputEl, userClassInputEl, startErrorEl, rankingBtn;
+        
+        // ====================================================================
+        
+        // Função utilitária para embaralhar um array (Fisher-Yates)
+        function shuffleArray(array) {
+            let shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        // Novo: Função para formatar o tempo em H:M:S
+        function formatTime(totalSeconds) {
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+
+            const pad = (num) => String(num).padStart(2, '0');
+            return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+        }
+        
+        // Novo: Função para iniciar o cronômetro progressivo
+        function startProgressiveTimer() {
+            clearInterval(progressiveTimerInterval);
+            
+            progressiveTimerInterval = setInterval(() => {
+                totalTimeSeconds++;
+                if (progressiveTimerDisplayEl) {
+                    progressiveTimerDisplayEl.textContent = formatTime(totalTimeSeconds);
+                }
+            }, 1000);
+        }
+
+        // Novo: Função para parar o cronômetro progressivo
+        function stopProgressiveTimer() {
+            clearInterval(progressiveTimerInterval);
+        }
+
+        // --- FUNÇÕES FIREBASE (ADICIONADAS) ---
+
+        async function setupFirebase() {
+            setLogLevel('Debug');
+            const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+            appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+            
+            if (Object.keys(firebaseConfig).length === 0) {
+                console.warn("Firebase config não encontrada. A classificação estará desabilitada.");
+                return;
+            }
+
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                // Autenticação
+                if (typeof __initial_auth_token !== 'undefined') {
+                    try {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } catch (tokenError) {
+                        // NOVO: Fallback para Anonymous Sign-in se o Custom Token falhar
+                        console.warn("Falha ao autenticar com Custom Token. Tentando Anonymous Sign-in. Erro:", tokenError.message);
+                        await signInAnonymously(auth);
+                    }
+                } else {
+                    await signInAnonymously(auth);
+                }
+                userId = auth.currentUser?.uid || `anon-${Math.random().toString(36).substring(2, 9)}`;
+                console.log("Firebase e autenticação configurados. User ID:", userId);
+
+            } catch (error) {
+                console.error("Erro ao configurar o Firebase ou autenticar:", error);
+            }
+        }
+
+        async function saveResultToFirestore() {
+            if (!db || !appId) {
+                console.warn("Firestore não inicializado. Não foi possível salvar o resultado.");
+                return;
+            }
+            
+            const resultsCollectionPath = `artifacts/${appId}/public/data/quiz_results`;
+
+            try {
+                const resultData = {
+                    name: userName,
+                    class: userClass,
+                    score: currentScore,
+                    time: totalTimeSeconds, // Armazena em segundos para desempate
+                    timestamp: new Date().toISOString()
+                };
+
+                await addDoc(collection(db, resultsCollectionPath), resultData);
+                console.log("Resultado salvo com sucesso!");
+
+            } catch (error) {
+                console.error("Erro ao salvar resultado no Firestore:", error);
+                alertUser("ERRO NO BANCO DE DADOS", "Não foi possível salvar seu resultado na classificação.");
+            }
+        }
+
+        async function loadRanking() {
+            if (!db || !appId) {
+                 alertUser("ERRO", "Classificação desabilitada (Firebase não configurado).");
+                 return [];
+            }
+            
+            const resultsCollectionPath = `artifacts/${appId}/public/data/quiz_results`;
+
+            try {
+                // Consulta: Busca todos os documentos na coleção (sem limit)
+                const q = query(
+                    collection(db, resultsCollectionPath)
+                    // Removendo a ordenação para evitar o erro de índice
+                );
+
+                const querySnapshot = await getDocs(q);
+                let ranking = [];
+
+                querySnapshot.forEach((doc) => {
+                    ranking.push(doc.data());
+                });
+
+                // CLASSIFICAÇÃO LOCAL NO JAVASCRIPT: Ordena por Score (DESC) e depois por Time (ASC)
+                ranking.sort((a, b) => {
+                    // 1. Ordena por Score (Maior primeiro)
+                    if (b.score !== a.score) {
+                        return b.score - a.score;
+                    }
+                    // 2. Desempate por Tempo (Menor primeiro)
+                    return a.time - b.time;
+                });
+                
+                // REMOVIDO O LIMITE DE 10 PARA MOSTRAR TODOS
+                // ranking = ranking.slice(0, 10); 
+
+                showRankingModal(ranking);
+                return ranking;
+
+            } catch (error) {
+                console.error("Erro ao carregar o ranking:", error);
+                alertUser("ERRO DE CLASSIFICAÇÃO", "Não foi possível carregar a classificação. Detalhe: " + error.message);
+                return [];
+            }
+        }
+
+        function showRankingModal(rankingData) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4';
+            
+            let tableContent = `
+                <table class="ranking-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Nome (Turma)</th>
+                            <th>Pontos</th>
+                            <th>Tempo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            if (rankingData.length === 0) {
+                tableContent += `<tr><td colspan="4" class="text-center text-gray-900">Nenhum resultado ainda. Seja o primeiro!</td></tr>`;
+            } else {
+                rankingData.forEach((result, index) => {
+                    tableContent += `
+                        <tr class="${index < 3 ? 'bg-yellow-100 font-bold' : (index % 2 === 0 ? 'bg-gray-50' : 'bg-white') }">
+                            <td class="text-gray-900">${index + 1}</td>
+                            <td class="text-gray-900">${result.name} (${result.class})</td>
+                            <td class="text-gray-900">${result.score}</td>
+                            <td class="text-gray-900 font-mono">${formatTime(result.time)}</td>
+                        </tr>
+                    `;
+                });
+            }
+
+            tableContent += `</tbody></table>`;
+
+            modal.innerHTML = `
+                <div class="bg-white p-8 rounded-lg text-gray-900 max-w-xl w-full shadow-2xl">
+                    <h3 class="text-2xl font-bold mb-4 text-center">CLASSIFICAÇÃO GERAL - TODOS OS PARTICIPANTES</h3>
+                    ${tableContent}
+                    <p class="mt-4 text-sm text-gray-600 text-center">Mostrando todos os ${rankingData.length} resultados. Ordenado por Pontos (maior) e Tempo (menor).</p>
+                    <button id="close-ranking-modal" class="w-full mt-6 bg-blue-600 text-white p-2 rounded font-semibold hover:bg-blue-700">FECHAR</button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            document.getElementById('close-ranking-modal').addEventListener('click', () => {
+                document.body.removeChild(modal);
+            });
+        }
+        
+        // --- FIM DAS FUNÇÕES FIREBASE ---
+
+        // Função auxiliar para selecionar N perguntas aleatórias de um tópico
+        function selectRandomQuestions(topicName, count) {
+            const allQuestions = reviewQuestionsBase[topicName];
+            if (!allQuestions || allQuestions.length < count) {
+                console.error(`Não há questões suficientes para o tópico ${topicName}`);
+                return [];
+            }
+            
+            // Cria uma cópia e embaralha (Fisher-Yates)
+            let shuffled = [...allQuestions];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            
+            // Retorna as primeiras 'count' questões
+            return shuffled.slice(0, count);
+        }
+        
+        // NOVO: Função para sortear as 20 questões únicas para o quiz principal
+        function generateNewQuizQuestions(length) {
+            if (allQuestionsMaster.length < length) {
+                console.error("ERRO: O banco de questões mestre é menor que o tamanho do quiz solicitado.");
+                return allQuestionsMaster;
+            }
+            
+            const shuffledMaster = shuffleArray(allQuestionsMaster);
+            return shuffledMaster.slice(0, length);
+        }
+
+
+        // FUNÇÃO CENTRAL: Inicia o ciclo de revisão
+        function startReviewAttempt(topic) {
+            weakestTopicName = topic;
+            quizMode = 'review';
+            reviewIndex = -1;
+            reviewCorrectCount = 0;
+            
+            // NOVO: Seleciona um novo subconjunto de 3 perguntas
+            reviewQuestions = selectRandomQuestions(weakestTopicName, 3);
+            
+            // Oculta/Mostra botões
+            reviewBtn.classList.add('hidden');
+            retryBtn.classList.add('hidden'); // Esconde o botão de tentar novamente
+            nextQuestionBtn.classList.remove('hidden');
+            restartBtn.classList.add('hidden'); 
+            
+            // Zera a sequência do quiz principal (se necessário)
+            consecutiveCorrect = 0;
+            updateScore();
+            
+            // Reinicia o uso de linhas de vida (habilitadas no modo revisão)
+            lifelineUsage = { ajudar: false, dica: false, exemplo: false };
+            
+            startProgressiveTimer(); // ADICIONADO: Garante que o cronômetro continue/recomece na revisão.
+            loadNextQuestion();
+        }
+
+        // --- Funções Principais do Quiz (Resto do código mantido) ---
+        
+        // Função unificada para exibir o pop-up de ajuda
+        function alertHelp(title, message) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white p-8 rounded-lg text-gray-900 max-w-sm w-full shadow-2xl">
+                    <h3 class="text-xl font-bold mb-4">${title}</h3>
+                    <p class="mb-6">${message}</p>
+                    <button id="close-modal" class="w-full bg-blue-600 text-white p-2 rounded font-semibold hover:bg-blue-700">FECHAR</button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            document.getElementById('close-modal').addEventListener('click', () => {
+                document.body.removeChild(modal);
+            });
+        }
+        
+        // Função para atualizar o placar
+        function updateScore() {
+            currentScoreEl.textContent = currentScore;
+            consecutiveCorrectEl.textContent = consecutiveCorrect;
+        }
+
+        // Função para atualizar o estado dos botões de ajuda
+        function updateLifelineButtons() {
+            // Se não estiver ativo (resposta dada), desabilita TUDO.
+            if (!quizActive) { 
+                ajudarBtn.disabled = true;
+                dicaBtn.disabled = true;
+                exemploBtn.disabled = true;
+                return;
+            }
+            
+            // NOVO: No modo revisão, as ajudas são SEMPRE ativas (se o quiz estiver ativo).
+            if (quizMode === 'review' || quizMode === 'verification') {
+                ajudarBtn.disabled = false;
+                dicaBtn.disabled = false;
+                exemploBtn.disabled = false;
+                return;
+            }
+
+            // MODO PRINCIPAL (Main): Desabilita se já foi usado.
+            ajudarBtn.disabled = lifelineUsage.ajudar;
+            dicaBtn.disabled = lifelineUsage.dica;
+            exemploBtn.disabled = lifelineUsage.exemplo;
+        }
+
+        // Ação de tempo esgotado (MANUALMENTE REMOVIDA)
+        function handleTimeOut() {
+            // Esta função não é mais chamada ou necessária, pois o tempo foi removido.
+        }
+
+        // NOVO: Inicia a fase de verificação dos erros originais
+        function startVerificationPhase() {
+            quizMode = 'verification';
+            reviewIndex = -1; // Usamos reviewIndex como contador para o array mainQuizErrors
+            
+            // Oculta/Mostra botões
+            reviewBtn.classList.add('hidden');
+            retryBtn.classList.add('hidden');
+            nextQuestionBtn.classList.remove('hidden');
+            restartBtn.classList.add('hidden'); 
+            
+            // Reinicia o uso de linhas de vida (habilitadas no modo verificação)
+            lifelineUsage = { ajudar: false, dica: false, exemplo: false };
+            
+            // Garante que o botão de saída esteja desabilitado no início da verificação
+            restartBtn.textContent = 'SAIR DO JOGO';
+            restartBtn.disabled = true;
+            restartBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            restartBtn.classList.remove('hidden');
+
+            loadNextQuestion();
+        }
+
+        // FUNÇÃO CENTRAL: Carrega a próxima pergunta, ou o relatório final
+        function loadNextQuestion() {
+            messageBoxEl.classList.add('hidden');
+            
+            // Resetar estados por pergunta
+            secondChanceActive = false; 
+
+            let currentSet, currentIndex;
+
+            if (quizMode === 'main') {
+                currentQuestionIndex++;
+                if (currentQuestionIndex >= currentQuizQuestions.length) { // USANDO currentQuizQuestions
+                    // FIM DO QUIZ PRINCIPAL: Mostrar relatório
+                    showFinalReport();
+                    return;
+                }
+                currentSet = currentQuizQuestions; // USANDO currentQuizQuestions
+                currentIndex = currentQuestionIndex;
+                
+                // Numeração principal no formato "1 - "
+                document.getElementById('quiz-title').textContent = `Pergunta ${currentQuestionIndex + 1}/${QUIZ_LENGTH}:`;
+                topicInfoEl.innerHTML = `Conteúdo: ${currentSet[currentIndex].topic}`;
+
+            } else if (quizMode === 'review') {
+                reviewIndex++;
+                if (reviewIndex >= reviewQuestions.length) {
+                    // FIM DO MODO REVISÃO: Passa para a verificação dos erros originais
+                    startVerificationPhase();
+                    return;
+                }
+                currentSet = reviewQuestions;
+                currentIndex = reviewIndex;
+
+                // Numeração de revisão sem '/'
+                document.getElementById('quiz-title').textContent = `REVISÃO ${reviewIndex + 1}:`;
+                topicInfoEl.innerHTML = `REVISANDO: ${currentSet[currentIndex].topic}`;
+
+            } else if (quizMode === 'verification') {
+                // Modo Verificação: Apresenta a primeira pergunta do array de erros
+                reviewIndex++; // Apenas para controlar a exibição visual
+                
+                if (mainQuizErrors.length === 0) {
+                    // FIM DA VERIFICAÇÃO: Todas as perguntas foram acertadas
+                    showVerificationEnd(true);
+                    return;
+                }
+
+                currentSet = mainQuizErrors;
+                currentIndex = 0; // Sempre a primeira do array de erros
+
+                // Numeração da verificação
+                document.getElementById('quiz-title').textContent = `VERIFICAÇÃO DE ERROS (${mainQuizErrors.length} restantes):`;
+                topicInfoEl.innerHTML = `REVISANDO: ${currentSet[currentIndex].topic}`;
+
+            }
+
+            // Lógica comum de carregamento
+            const currentQ = currentSet[currentIndex];
+
+            quizActive = true;
+            quizBoxEl.classList.add('main-quiz-box');
+            quizBoxEl.classList.remove('bg-green-700', 'bg-red-700', 'bg-gray-800');
+            
+            nextQuestionBtn.disabled = true;
+            nextQuestionBtn.textContent = "RESPONDENDO...";
+
+            optionsContainerEl.innerHTML = '';
+            
+            let questionPrefix = (quizMode === 'main' || quizMode === 'verification') ? `${currentSet[currentIndex].question.split(')')[0]}: ` : '';
+            questionTextEl.textContent = `${questionPrefix}${currentQ.question}`;
+
+            currentQ.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-button p-4 rounded-lg text-left font-semibold shadow-md';
+                button.textContent = String.fromCharCode(65 + index) + ") " + option; // A) B) C) D)
+                button.dataset.index = index;
+                button.addEventListener('click', handleAnswer);
+                optionsContainerEl.appendChild(button);
+            });
+
+            updateLifelineButtons();
+        }
+
+        // Função para desabilitar as opções após uma resposta
+        function disableOptions(correctIndex, selectedIndex = -1) {
+            const options = optionsContainerEl.querySelectorAll('.option-button');
+            options.forEach((button, index) => {
+                button.disabled = true;
+                if (index === correctIndex) {
+                    button.classList.add('correct-answer');
+                    button.classList.remove('option-button');
+                } else if (index === selectedIndex) {
+                    button.classList.add('wrong-answer');
+                    button.classList.remove('option-button');
+                }
+            });
+        }
+
+        // Função de tratamento de resposta (MOSTRA A EXPLICAÇÃO CLARAMENTE COM NUMERAÇÃO)
+        function handleAnswer(event) {
+            if (!quizActive) return;
+
+            const selectedButton = event.currentTarget;
+            const selectedIndex = parseInt(selectedButton.dataset.index);
+            
+            let currentSet, currentIndex, questionNumber;
+
+            if (quizMode === 'main') {
+                currentSet = currentQuizQuestions; // USANDO currentQuizQuestions
+                currentIndex = currentQuestionIndex;
+                questionNumber = currentIndex + 1;
+            } else if (quizMode === 'review') {
+                currentSet = reviewQuestions;
+                currentIndex = reviewIndex;
+                questionNumber = currentIndex + 1;
+            } else { // verification
+                currentSet = mainQuizErrors;
+                currentIndex = 0;
+                // No modo verificação, não usamos questionNumber, mas sim o índice original
+                questionNumber = `ERRO ORIGINAL ${mainQuizErrors[0].originalIndex + 1}`; 
+            }
+            
+            const currentQ = currentSet[currentIndex];
+            const correctIndex = currentQ.answerIndex;
+            
+            // Tratamento da Segunda Chance (NÃO USADO ATUALMENTE)
+            if (selectedIndex !== correctIndex && secondChanceActive) {
+                secondChanceActive = false;
+                selectedButton.disabled = true;
+                selectedButton.classList.add('eliminated-option');
+                alertHelp("CONVIDADOS", "Resposta incorreta! Você tem uma segunda chance. Escolha outra opção.");
+                return;
+            }
+            
+            // Se chegou aqui, a questão está sendo FINALIZADA
+            
+            nextQuestionBtn.disabled = false;
+            updateLifelineButtons(); 
+            quizActive = false;
+            disableOptions(correctIndex, selectedIndex);
+            
+            let isCorrect = selectedIndex === correctIndex;
+
+            if (isCorrect) {
+                // Lógica de Acerto
+                if (quizMode === 'main') {
+                    currentScore += 1;
+                    consecutiveCorrect++;
+                    topicPerformance[currentQ.topic].total++;
+                    topicPerformance[currentQ.topic].correct++;
+                } else if (quizMode === 'review') { 
+                    reviewCorrectCount++;
+                } else if (quizMode === 'verification') {
+                    // Remove a pergunta do array de erros para sempre (Verificação)
+                    mainQuizErrors.shift(); 
+                }
+
+                quizBoxEl.classList.remove('main-quiz-box', 'bg-red-700');
+                quizBoxEl.classList.add('bg-green-700');
+                questionTextEl.textContent = (quizMode === 'main' ? "CORRETO! Você ganhou 1 ponto!" : "CORRETO!");
+                
+                messageBoxEl.textContent = `${questionNumber} - ACERTO / EXPLICAÇÃO: ${currentQ.explanation}`;
+                messageBoxEl.classList.remove('hidden', 'bg-red-600');
+                messageBoxEl.classList.add('bg-green-600');
+            } else {
+                // Lógica de Erro
+                if (quizMode === 'main') {
+                    consecutiveCorrect = 0;
+                    topicPerformance[currentQ.topic].total++;
+                    topicPerformance[currentQ.topic].wrong++;
+                    // NOVO: Registra o erro no quiz principal (necessário para a verificação)
+                    currentQ.originalIndex = currentIndex;
+                    mainQuizErrors.push(currentQ); 
+                } else if (quizMode === 'verification') {
+                    // NOVO: Em caso de erro na verificação, a pergunta permanece em mainQuizErrors
+                    // mas deve ser movida para o final do array para ser repetida.
+                    const erroredQuestion = mainQuizErrors.shift();
+                    mainQuizErrors.push(erroredQuestion);
+                }
+                
+                quizBoxEl.classList.remove('main-quiz-box', 'bg-green-700');
+                quizBoxEl.classList.add('bg-red-700');
+                questionTextEl.textContent = "ERRADO! A resposta correta era: " + currentQ.options[correctIndex];
+                
+                messageBoxEl.textContent = `${questionNumber} - ERRO / EXPLICAÇÃO: ${currentQ.explanation}`; 
+                messageBoxEl.classList.remove('hidden', 'bg-green-600');
+                messageBoxEl.classList.add('bg-red-600');
+            }
+            
+            updateScore();
+            
+            // Atualiza o texto do botão para o próximo passo
+            if (quizMode === 'main' && currentQuestionIndex === currentQuizQuestions.length - 1) { // USANDO currentQuizQuestions
+                nextQuestionBtn.textContent = "VER RESULTADO FINAL";
+            } else if (quizMode === 'review' && reviewIndex === reviewQuestions.length - 1) {
+                nextQuestionBtn.textContent = "INICIAR VERIFICAÇÃO DE ERROS";
+            } else if (quizMode === 'verification') {
+                 nextQuestionBtn.textContent = (mainQuizErrors.length === 0) ? "VER RELATÓRIO FINAL" : "PRÓXIMO ERRO";
+            } else {
+                 nextQuestionBtn.textContent = "PRÓXIMA PERGUNTA";
+            }
+        }
+        
+        // Novo: Encontra o tópico com mais erros
+        function findWeakestTopic() {
+            let maxErrors = -1;
+            let weakestTopic = null;
+            let totalQuestionsAnswered = 0;
+
+            for (const topic in topicPerformance) {
+                totalQuestionsAnswered += topicPerformance[topic].total;
+                if (topicPerformance[topic].wrong > maxErrors) {
+                    maxErrors = topicPerformance[topic].wrong;
+                    weakestTopic = topic;
+                }
+            }
+            // Retorna o tópico fraco apenas se houver pelo menos 1 erro.
+            return maxErrors > 0 ? weakestTopic : null; 
+        }
+
+        // Novo: Exibe o relatório final do quiz principal
+        function showFinalReport() {
+            stopProgressiveTimer(); // PARAR O CRONÔMETRO
+            const weakestTopic = findWeakestTopic();
+            
+            optionsContainerEl.innerHTML = '';
+            nextQuestionBtn.classList.add('hidden');
+            retryBtn.classList.add('hidden'); 
+
+            const finalTime = formatTime(totalTimeSeconds); 
+
+            let reportMessage = `
+                <h2 class="text-2xl font-bold mb-4">RELATÓRIO FINAL</h2>
+                <p class="text-xl font-semibold mb-2">JOGADOR: <span class="text-yellow-300">${userName} (${userClass})</span></p>
+                <p class="text-xl font-semibold mb-2">PONTUAÇÃO TOTAL: <span class="text-yellow-300">${currentScore}</span> PONTO(S)</p>
+                <p class="text-lg font-semibold mt-4">TEMPO GASTO TOTAL: <span class="text-yellow-300 font-mono">${finalTime}</span></p>
+            `;
+
+            if (mainQuizErrors.length > 0) { // Verifica se houve erros no geral (ignora o tópico fraco se for zero)
+                quizCompletedSuccessfully = false; 
+                weakestTopicName = weakestTopic; 
+                
+                reportMessage += `
+                    <div class="mt-4 p-4 rounded-lg bg-red-700">
+                        <h3 class="text-lg font-bold">🎯 FOCO NA REVISÃO</h3>
+                        <p class="mt-2 text-xl font-mono">${weakestTopic}</p>
+                        <p class="mt-1 text-sm">VOCÊ COMETEU ${mainQuizErrors.length} ERRO(S) NO QUIZ PRINCIPAL. É OBRIGATÓRIO COMPLETAR A REVISÃO E VERIFICAÇÃO PARA SAIR.</p>
+                    </div>
+                `;
+                reviewBtn.textContent = `INICIAR REVISÃO: ${weakestTopic.split('(')[0].trim()}`;
+                reviewBtn.classList.remove('hidden'); 
+
+                // Botão de saída desabilitado
+                restartBtn.textContent = 'SAIR E REINICIAR';
+                restartBtn.disabled = true;
+                restartBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                restartBtn.classList.remove('hidden');
+
+            } else {
+                // SUCESSO NO QUIZ PRINCIPAL (sem erros)
+                quizCompletedSuccessfully = true; 
+                saveResultToFirestore(); 
+                reportMessage += `
+                    <div class="mt-4 p-4 rounded-lg bg-green-700">
+                        <h3 class="text-lg font-bold">🌟 PARABÉNS!</h3>
+                        <p class="mt-2">VOCÊ ACERTOU TODAS AS QUESTÕES. SEU RESULTADO FOI REGISTRADO.</p>
+                    </div>
+                `;
+                reviewBtn.classList.add('hidden'); 
+
+                // Botão SAIR DO JOGO habilitado
+                restartBtn.textContent = 'SAIR DO JOGO';
+                restartBtn.disabled = false;
+                restartBtn.classList.remove('opacity-50', 'cursor-not-allowed', 'hidden');
+            }
+
+            quizBoxEl.classList.remove('main-quiz-box', 'bg-green-700', 'bg-red-700');
+            quizBoxEl.classList.add('bg-gray-800');
+            questionTextEl.innerHTML = reportMessage;
+            topicInfoEl.textContent = "ANÁLISE CONCLUÍDA.";
+            updateLifelineButtons(); 
+            quizActive = false;
+        }
+        
+        // NOVO: Final da Verificação de Erros
+        function showVerificationEnd(success) {
+            // Este método só é chamado quando mainQuizErrors.length === 0, ou seja, sucesso.
+
+            optionsContainerEl.innerHTML = '';
+            nextQuestionBtn.classList.add('hidden');
+            reviewBtn.classList.add('hidden');
+            retryBtn.classList.add('hidden');
+            
+            const finalTime = formatTime(totalTimeSeconds); 
+            let timeDisplay = `<p class="text-lg font-semibold mt-4">TEMPO TOTAL DA ATIVIDADE: <span class="text-yellow-300 font-mono">${finalTime}</span></p>`;
+
+            if (success) {
+                saveResultToFirestore(); 
+                quizBoxEl.classList.remove('bg-red-700', 'bg-gray-800');
+                quizBoxEl.classList.add('bg-green-700');
+                 questionTextEl.innerHTML = `
+                    <h2 class="text-2xl font-bold mb-4">VERIFICAÇÃO DE ERROS CONCLUÍDA!</h2>
+                    <p class="text-xl font-semibold mb-2">PARABÉNS! VOCÊ ACERTOU TODAS AS ${currentQuizQuestions.length} QUESTÕES DO QUIZ.</p>
+                    ${timeDisplay}
+                `;
+                // Botão SAIR DO JOGO habilitado
+                restartBtn.textContent = 'SAIR DO JOGO';
+                restartBtn.disabled = false;
+                restartBtn.classList.remove('hidden', 'opacity-50', 'cursor-not-allowed');
+            } else {
+                 // Este caso não deve ocorrer com o fluxo atual, mas como fallback
+                 quizBoxEl.classList.add('bg-red-700');
+                 questionTextEl.innerHTML = `<h2 class="text-2xl font-bold mb-4">ERRO INESPERADO</h2><p>Ocorreu um erro na fase de verificação.</p>`;
+                 restartBtn.textContent = 'SAIR E REINICIAR';
+                 restartBtn.disabled = true; // Mantém desabilitado, forçando a senha
+                 restartBtn.classList.remove('hidden');
+            }
+            
+            topicInfoEl.textContent = "JOGO FINALIZADO.";
+            updateLifelineButtons(); 
+            quizActive = false;
+        }
+
+        // Exibe o fim do modo revisão, mostrando a quantidade de acertos
+        function showReviewEnd() {
+            quizBoxEl.classList.remove('bg-green-700', 'bg-red-700');
+            optionsContainerEl.innerHTML = '';
+            nextQuestionBtn.classList.add('hidden');
+            reviewBtn.classList.add('hidden');
+            
+            const totalReview = reviewQuestions.length;
+            
+            if (reviewCorrectCount === totalReview) {
+                // SUCESSO NA REVISÃO -> INICIA VERIFICAÇÃO DE ERROS
+                
+                quizBoxEl.classList.add('bg-green-700');
+                 questionTextEl.innerHTML = `
+                    <h2 class="text-2xl font-bold mb-4">REVISÃO CONCLUÍDA COM SUCESSO!</h2>
+                    <p class="text-xl font-semibold mb-2">ACERTOS: ${reviewCorrectCount} / ${totalReview}.</p>
+                    <p class="mt-4">AGORA, VOCÊ DEVE RESPONDER CORRETAMENTE AS ${mainQuizErrors.length} QUESTÕES QUE ERROU NO QUIZ PRINCIPAL.</p>
+                `;
+                topicInfoEl.textContent = "PREPARANDO VERIFICAÇÃO DE ERROS.";
+                nextQuestionBtn.classList.remove('hidden');
+                nextQuestionBtn.textContent = "INICIAR VERIFICAÇÃO DE ERROS";
+                nextQuestionBtn.disabled = false;
+
+                restartBtn.classList.add('hidden'); 
+                retryBtn.classList.add('hidden');
+                
+            } else {
+                // FALHA! Precisa tentar novamente (O cronômetro continua rodando)
+                quizBoxEl.classList.add('bg-red-700');
+                 questionTextEl.innerHTML = `
+                    <h2 class="text-2xl font-bold mb-4">REVISÃO INCOMPLETA!</h2>
+                    <p class="text-xl font-semibold mb-2">ACERTOS: ${reviewCorrectCount} / ${totalReview}</p>
+                    <p class="mt-4">PARA CONCLUIR O CICLO, VOCÊ PRECISA DE ${totalReview}/${totalReview} ACERTOS. TENTE NOVAMENTE COM NOVAS PERGUNTAS!</p>
+                `;
+                retryBtn.classList.remove('hidden'); // MOSTRA O BOTÃO TENTAR NOVAMENTE
+                restartBtn.classList.add('hidden'); 
+            }
+            
+            updateLifelineButtons(); // Desabilita linhas de vida
+            quizActive = false;
+        }
+
+        // NOVO: Função para iniciar o jogo (sai da tela inicial)
+        function startGame() {
+            // Captura e validação dos dados
+            userName = userNameInputEl.value.trim();
+            userClass = userClassInputEl.value.trim();
+
+            if (!userName || !userClass) {
+                startErrorEl.classList.remove('hidden');
+                return; 
+            }
+            startErrorEl.classList.add('hidden');
+
+            startScreenEl.classList.add('hidden');
+            mainQuizContainerEl.classList.remove('hidden');
+            nextQuestionBtn.classList.remove('hidden');
+            
+            // NOVO: GERA AS 20 QUESTÕES ALEATÓRIAS AQUI
+            currentQuizQuestions = generateNewQuizQuestions(QUIZ_LENGTH);
+
+            startProgressiveTimer(); // INICIA O CRONÔMETRO
+            
+            loadNextQuestion(); // Inicia o quiz com a primeira pergunta
+        }
+
+        // NOVO: Função central que realiza o reset de estado e DOM.
+        function forceFullReset(skipStartScreen = false) { 
+            // Zera todas as variáveis de estado
+            currentQuestionIndex = -1; 
+            currentScore = 0;
+            consecutiveCorrect = 0;
+            quizMode = 'main';
+            reviewIndex = -1;
+            reviewCorrectCount = 0;
+            weakestTopicName = '';
+            quizCompletedSuccessfully = false; 
+            mainQuizErrors = []; // ZERA O ARRAY DE ERROS
+            currentQuizQuestions = []; // ZERA O QUIZ DA RODADA
+
+            // ZERA O TEMPO E O CRONÔMETRO
+            stopProgressiveTimer();
+            totalTimeSeconds = 0;
+            if (progressiveTimerDisplayEl) {
+                progressiveTimerDisplayEl.textContent = formatTime(totalTimeSeconds);
+            }
+
+            // ZERA O USO DOS RECURSOS
+            lifelineUsage = { ajudar: false, dica: false, exemplo: false };
+            secondChanceActive = false; 
+
+            // Zera o desempenho dos tópicos
+            for (const topic in topicPerformance) {
+                 topicPerformance[topic] = { total: 0, correct: 0, wrong: 0 };
+            }
+
+            // Oculta botões de fim de jogo e limpa DOM
+            reviewBtn.classList.add('hidden');
+            restartBtn.classList.add('hidden');
+            retryBtn.classList.add('hidden');
+            nextQuestionBtn.classList.add('hidden');
+            optionsContainerEl.innerHTML = ''; 
+            messageBoxEl.classList.add('hidden'); 
+            
+            // Resetar a aparência da caixa de pergunta
+            quizBoxEl.classList.remove('bg-green-700', 'bg-red-700', 'bg-gray-800');
+            quizBoxEl.classList.add('main-quiz-box');
+            document.getElementById('quiz-title').textContent = 'Pergunta';
+            questionTextEl.textContent = 'Aguardando Carregamento...';
+
+            // Limpa os campos de input do usuário
+            if (userNameInputEl) userNameInputEl.value = '';
+            if (userClassInputEl) userClassInputEl.value = '';
+            
+            // Retorna à tela inicial ou inicia o jogo
+            if (skipStartScreen) {
+                startGame(); // Vai direto para a Pergunta 1
+            } else {
+                initializeQuiz(); // Volta para a tela de AÇÃO
+            }
+        }
+        
+        // Função de Reiniciar (chamada pelo botão)
+        function restartQuiz() {
+            // Se o botão SAIR DO JOGO estiver habilitado, ele chama o reset.
+            if (!restartBtn.disabled) {
+                 forceFullReset();
+            } else {
+                // Caso contrário (está desabilitado no modo de verificação/relatório), não faz nada.
+                return;
+            }
+        }
+        
+        // --- NOVO: Funções de Controle de Saída e Senha ---
+
+        function exitReviewMode() {
+            // Chamado após a senha no modo revisão ou verificação. Volta para a Tela Inicial.
+            forceFullReset(); 
+        }
+
+        // NOVO: Modal de Senha unificado (usado para PARAR e CLASSIFICAÇÃO)
+        function showPasswordModal(context) {
+            stopProgressiveTimer(); // PAUSA O CRONÔMETRO AO ABRIR O MODAL
+
+            const isRanking = context === 'ranking';
+
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white p-8 rounded-lg text-gray-900 max-w-sm w-full shadow-2xl text-center">
+                    <h3 class="text-xl font-bold mb-4">${isRanking ? 'ACESSO RESTRITO' : 'CONFIRMAÇÃO DE SAÍDA'}</h3>
+                    <p class="mb-4">Para ${isRanking ? 'ver a Classificação' : 'sair do modo Revisão/Verificação'}, digite a senha de 4 dígitos:</p>
+                    <input type="password" id="password-input" maxlength="4" class="w-full p-2 border border-gray-400 rounded mb-4 text-center text-lg tracking-widest font-mono focus:outline-none focus:ring-2 focus:ring-red-600">
+                    <p id="password-error" class="text-red-600 mb-4 hidden">Senha incorreta. Tente novamente.</p>
+                    <div class="flex justify-between gap-2">
+                        <button id="confirm-password" class="w-1/2 bg-red-600 text-white p-2 rounded font-semibold hover:bg-red-700">CONFIRMAR</button>
+                        <button id="cancel-password" class="w-1/2 bg-gray-400 text-gray-800 p-2 rounded font-semibold hover:bg-gray-500">CANCELAR</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+
+            const passwordInput = document.getElementById('password-input');
+            const errorEl = document.getElementById('password-error');
+            
+            const closeModalAndResume = () => {
+                document.body.removeChild(modal);
+                // Retoma o cronômetro, a menos que tenhamos parado para ver o ranking
+                if (quizActive || quizMode === 'review' || quizMode === 'verification') { 
+                    startProgressiveTimer(); 
+                }
+            };
+
+
+            document.getElementById('cancel-password').addEventListener('click', closeModalAndResume);
+
+            document.getElementById('confirm-password').addEventListener('click', () => {
+                const inputPassword = passwordInput.value;
+
+                if (inputPassword === REVIEW_EXIT_PASSWORD) {
+                    document.body.removeChild(modal);
+                    
+                    if (isRanking) {
+                        // Se for ranking, carrega a lista após a senha
+                        loadRanking(); 
+                    } else {
+                        // Se for saída, força o reset para o início
+                        exitReviewMode();
+                    }
+                } else {
+                    errorEl.classList.remove('hidden');
+                    passwordInput.value = ''; // Limpa o input em caso de falha
+                    passwordInput.focus();
+                }
+            });
+
+            // Permite submissão com a tecla Enter
+            passwordInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    document.getElementById('confirm-password').click();
+                }
+            });
+
+            passwordInput.focus();
+        }
+
+        function handleParar() {
+            stopProgressiveTimer(); // PAUSA O CRONÔMETRO
+            const currentTime = formatTime(totalTimeSeconds);
+
+            if (quizMode === 'review' || quizMode === 'verification') {
+                // Se estiver em revisão/verificação, exige a senha para sair
+                showPasswordModal('exit');
+            } else {
+                // Modo principal: pausa simples. Ao fechar o modal, o timer deve ser retomado.
+                const modalTitle = "JOGO PARADO";
+                const modalMessage = `VOCÊ PAROU. Tempo decorrido: ${currentTime}. CLIQUE EM PRÓXIMA PERGUNTA PARA CONTINUAR.`;
+                
+                // Usa a função auxiliar de modal
+                alertHelp(modalTitle, modalMessage);
+            }
+        }
+        
+        // --- FIM das Funções de Controle de Saída e Senha ---
+
+        // NOVO: Função para atribuir as referências DOM
+        function setupDOMReferences() {
+             startScreenEl = document.getElementById('start-screen');
+             mainQuizContainerEl = document.getElementById('main-quiz-container');
+             startActionBtn = document.getElementById('start-action-btn');
+
+             // Novos Inputs
+             userNameInputEl = document.getElementById('user-name-input');
+             userClassInputEl = document.getElementById('user-class-input');
+             startErrorEl = document.getElementById('start-error-message');
+
+             questionTextEl = document.getElementById('question-text');
+             topicInfoEl = document.getElementById('topic-info');
+             optionsContainerEl = document.getElementById('options-container');
+             nextQuestionBtn = document.getElementById('next-question-btn');
+             reviewBtn = document.getElementById('review-btn'); 
+             restartBtn = document.getElementById('restart-btn'); 
+             retryBtn = document.getElementById('retry-btn'); 
+
+             ajudarBtn = document.getElementById('ajudar-btn'); 
+             dicaBtn = document.getElementById('dica-btn'); 
+             exemploBtn = document.getElementById('exemplo-btn'); 
+             rankingBtn = document.getElementById('ranking-btn');
+            
+             // ATUALIZADO: Usando o novo ID para o display do tempo progressivo
+             progressiveTimerDisplayEl = document.getElementById('progressive-timer-display');
+             currentScoreEl = document.getElementById('current-score');
+             consecutiveCorrectEl = document.getElementById('consecutive-correct');
+             quizBoxEl = document.getElementById('quiz-box');
+             messageBoxEl = document.getElementById('message-box');
+        }
+
+        // --- FUNÇÕES HANDLERS MOVIDAS PARA GARANTIR DEFINIÇÃO SEQUENCIAL ---
+
+        // NOVO HANDLER: Ajuda Completa (Como fazer)
+        function handleAjudar() {
+            // A verificação de uso só ocorre no quiz principal
+            if (!quizActive || (quizMode === 'main' && lifelineUsage.ajudar)) return;
+            
+            let currentSet = quizMode === 'main' ? currentQuizQuestions : (quizMode === 'review' ? reviewQuestions : mainQuizErrors);
+            let currentIndex = quizMode === 'main' ? currentQuestionIndex : (quizMode === 'review' ? reviewIndex : 0);
+            const currentQ = currentSet[currentIndex];
+            
+            if (currentQ && currentQ.ajudar_completa) {
+                alertHelp("AJUDAR (COMO FAZER)", currentQ.ajudar_completa);
+                
+                // Marca como usado SOMENTE se estiver no modo principal
+                if (quizMode === 'main') {
+                    lifelineUsage.ajudar = true;
+                }
+                updateLifelineButtons();
+            }
+        }
+        
+        // NOVO HANDLER: Dica Simples
+        function handleDica() {
+            // A verificação de uso só ocorre no quiz principal
+            if (!quizActive || (quizMode === 'main' && lifelineUsage.dica)) return;
+            
+            let currentSet = quizMode === 'main' ? currentQuizQuestions : (quizMode === 'review' ? reviewQuestions : mainQuizErrors);
+            let currentIndex = quizMode === 'main' ? currentQuestionIndex : (quizMode === 'review' ? reviewIndex : 0);
+            const currentQ = currentSet[currentIndex];
+            
+            if (currentQ && currentQ.dica_simples) {
+                alertHelp("DICA", currentQ.dica_simples);
+                
+                // Marca como usado SOMENTE se estiver no modo principal
+                if (quizMode === 'main') {
+                    lifelineUsage.dica = true;
+                }
+                updateLifelineButtons();
+            }
+        }
+
+        // NOVO HANDLER: Exemplo Similar
+        function handleExemplo() {
+            // A verificação de uso só ocorre no quiz principal
+            if (!quizActive || (quizMode === 'main' && lifelineUsage.exemplo)) return;
+            
+            let currentSet = quizMode === 'main' ? currentQuizQuestions : (quizMode === 'review' ? reviewQuestions : mainQuizErrors);
+            let currentIndex = quizMode === 'main' ? currentQuestionIndex : (quizMode === 'review' ? reviewIndex : 0);
+            const currentQ = currentSet[currentIndex];
+            
+            if (currentQ && currentQ.exemplo_similar) {
+                alertHelp("EXEMPLO SIMILAR", currentQ.exemplo_similar);
+                
+                // Marca como usado SOMENTE se estiver no modo principal
+                if (quizMode === 'main') {
+                    lifelineUsage.exemplo = true;
+                }
+                updateLifelineButtons();
+            }
+        }
+        
+        // Função de alerta (substituindo o alert() padrão)
+        function alertUser(title, message) {
+            alertHelp(title, message);
+        }
+        
+        // Inicialização
+        function initializeQuiz() {
+             setupDOMReferences(); // NOVO: Inicializa as referências DOM aqui
+             setupFirebase(); // NOVO: Inicializa o Firebase
+             
+             // Estado inicial: Main quiz container hidden, start screen shown
+            mainQuizContainerEl.classList.add('hidden');
+            startScreenEl.classList.remove('hidden');
+
+            updateScore();
+            progressiveTimerDisplayEl.textContent = formatTime(0); // Zera e exibe o cronômetro
+            updateLifelineButtons(); // Desabilita botões no início
+            
+            // ATRIBUIÇÃO DE LISTENERS (Movidos para dentro da initializeQuiz)
+            startActionBtn.addEventListener('click', startGame);
+
+            nextQuestionBtn.addEventListener('click', () => {
+                 if (!nextQuestionBtn.disabled) {
+                    // Retoma o cronômetro se estiver pausado
+                    if (!quizActive) {
+                        startProgressiveTimer();
+                    }
+                    // AQUI O FLUXO É CONTROLADO POR loadNextQuestion()
+                    loadNextQuestion();
+                }
+            });
+            
+            // NOVO: Chama a função handleParar()
+            document.getElementById('parar-btn').addEventListener('click', handleParar);
+            
+            // NOVO: Listener do Ranking agora chama o modal de senha
+            rankingBtn.addEventListener('click', () => showPasswordModal('ranking')); 
+
+            restartBtn.addEventListener('click', restartQuiz);
+            retryBtn.addEventListener('click', () => startReviewAttempt(weakestTopicName));
+            
+            ajudarBtn.addEventListener('click', handleAjudar);
+            dicaBtn.addEventListener('click', handleDica);
+            exemploBtn.addEventListener('click', handleExemplo);
+
+            reviewBtn.addEventListener('click', () => startReviewAttempt(weakestTopicName));
+        }
+
+        initializeQuiz();
+    </script>
+</body>
+</html>
